@@ -1,0 +1,19 @@
+{
+  "name": "superbeads",
+  "description": "Integrating beads with superpowers",
+  "version": "0.2.0",
+  "author": {
+      "name": "James Lewis",
+      "email": "jamesa.lewis@gmail.com"
+  },
+  "homepage": "https://github.com/boicy/superbeads",
+  "repository": "https://github.com/boicy/superbeads",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "beads",
+    "brainstorming",
+    "planning",
+    "execution"
+  ]
+}
