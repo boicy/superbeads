@@ -38,7 +38,7 @@ Wait for approval. If changes are requested, update the epic via `/superbeads-ma
 
 ## Step 4 — Intercept: handoff → superbeads:writing-plans (replaces "Invoke writing-plans")
 
-**Do NOT** invoke `superpowers:writing-plans`. Invoke `superbeads:writing-plans` instead.
+**Do NOT** invoke `superpowers:writing-plans`. Invoke `superbeads:writing-plans` for epic `<epic-id>` (the epic just created in Step 2) — pass that id explicitly so the writing-plans skill can attach child tasks to the correct epic.
 
 ## Scratch safety-net
 

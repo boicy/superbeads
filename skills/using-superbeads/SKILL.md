@@ -55,6 +55,8 @@ Each item below creates a **task object**; it does not set a field on the epic.
 | Plan content | Beads action |
 |---|---|
 | Each plan "Task N" | `bd create --type=task --parent <epic-id>` |
+| Task goal / intent | task `--description` |
+| Task acceptance criteria | task `--acceptance` |
 | Task bite-sized steps | task `--design` (full code/tests/commands) |
 | Task dependencies | `bd dep add` edges / graph edges |
 

@@ -13,7 +13,7 @@ Execution is driven entirely from beads. There is no markdown plan file — the 
 
 ### Step 1 — Identify the epic
 
-Know the epic id from the `superbeads:writing-plans` handoff (e.g., `superbeads-9i2`). All `bd` commands below are scoped to that epic's children.
+The epic id is passed explicitly from the `superbeads:writing-plans` handoff (e.g., `superbeads-9i2`). If the id is not already in context, ask the user or run `bd list --type=epic` to identify it. All `bd` commands below are scoped to that epic's children.
 
 ### Step 2 — Pick next task
 

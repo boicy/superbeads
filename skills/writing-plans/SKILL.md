@@ -29,7 +29,7 @@ Invoke `superpowers:writing-plans` via the Skill tool. Execute its full checklis
 
 **Do NOT** write to `docs/superpowers/`. Instead, immediately after self-review (at the point superpowers would save the plan file), produce the task breakdown — one task per plan Task (`type=task`), with each task's bite-sized steps destined for its `design` field, and blocking dependencies — then materialize via `/superbeads-materialize` MODE B.
 
-Key correctness point: the epic already exists (created by `superbeads:brainstorming`). Use `to_id: <epic-id>` to attach tasks as children of the **existing epic** — do NOT create a new epic.
+Key correctness point: the epic already exists (created by `superbeads:brainstorming`). Attach every task as a child of that **existing epic** — do NOT create a new epic. On the primary per-task path that means `--parent <epic-id>`; on the graph path it means a `to_id` parent-child edge. Exact syntax and caveats are in `commands/superbeads-materialize.md`.
 
 The PRIMARY path in MODE B creates tasks one at a time using `--design-file`, which reliably stores the `design` field. The graph path (`bd create --graph`) is a secondary bulk-wiring optimization and does NOT carry design content — if it is used, design must be set afterward via `bd update <id> --design-file <file>`. Mechanism details and caveats are in `commands/superbeads-materialize.md`; do not restate them here.
 
@@ -43,7 +43,7 @@ Wait for approval. If changes are requested, update tasks via `/superbeads-mater
 
 ## Step 4 — Intercept: handoff → superbeads:executing-plans (replaces "Execution handoff")
 
-**Do NOT** invoke `superpowers:executing-plans` or `superpowers:subagent-driven-development`. Offer `superbeads:executing-plans` instead.
+**Do NOT** invoke `superpowers:executing-plans` or `superpowers:subagent-driven-development`. Offer `superbeads:executing-plans` for epic `<epic-id>` (the same epic id received from `superbeads:brainstorming`) — pass that id explicitly so the execution loop can scope all commands to this epic's children.
 
 ## Scratch safety-net
 

@@ -1,11 +1,11 @@
 ---
-description: Materialize a superpowers spec into a beads epic (Mode A) or a superpowers plan into beads child tasks (Mode B). This is the sole place bd write commands live.
+description: Materialize a superpowers spec into a beads epic (Mode A) or a superpowers plan into beads child tasks (Mode B). This is the sole place bd materialization write commands live (bd create, bd dep add, bd update for field ingestion).
 argument-hint: "[epic|tasks] [--epic-id <id>]"
 ---
 
 # superbeads-materialize
 
-This is the **only** place `bd` write commands live. Skills orchestrate; this command executes. It implements the field mapping defined in `skills/using-superbeads/SKILL.md` — see there for canonical field definitions; do not duplicate them here.
+This is the **only** place `bd` **materialization** write commands live (`bd create`, `bd dep add`, and `bd update` used for field ingestion). Skills orchestrate; this command executes materialization. Lifecycle writes (`bd update --claim`, `bd close`) live in the execution loop — see `skills/executing-plans/SKILL.md`. This command implements the field mapping defined in `skills/using-superbeads/SKILL.md` — see there for canonical field definitions; do not duplicate them here.
 
 ## Graph schema (verified empirically)
 
@@ -207,4 +207,4 @@ Use `--body-file` / `--design-file` rather than shell substitution to avoid mang
 | Wire blocking dep | `bd dep add <issue> <depends-on>` |
 | Update field from scratch file | `bd update <id> --body-file <file>` / `--design-file <file>` |
 
-No `bd` write command appears in any skill file — all writes go through this command.
+No `bd` **materialization** write command appears in any skill file — all materialization writes (`bd create`, `bd dep add`, field updates during ingestion) go through this command. Lifecycle writes (`bd update --claim`, `bd close`) are the responsibility of `superbeads:executing-plans`.
