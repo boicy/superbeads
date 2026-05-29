@@ -151,10 +151,13 @@ If a wrapped superpowers skill writes a scratch file to `docs/superpowers/` desp
 
 ```bash
 # Find any scratch files left by superpowers skills
-find docs/superpowers -type f | while read f; do
+find docs/superpowers -type f | while IFS= read -r f; do
   # Determine which bead and field this file belongs to from its name/path,
-  # then update the appropriate field. Example for a description file:
-  bd update <issue-id> --description "$(cat "$f")"
+  # then update the appropriate field using file flags to preserve content exactly.
+  # Example — description file:
+  bd update <issue-id> --body-file "$f"
+  # Example — design file:
+  # bd update <issue-id> --design-file "$f"
   rm "$f"
 done
 
@@ -162,7 +165,7 @@ done
 find docs/superpowers -type d -empty -delete
 ```
 
-Map scratch file content to bead fields using the table in `skills/using-superbeads/SKILL.md`.
+Map scratch file content to bead fields using the table in `skills/using-superbeads/SKILL.md`. Use `--body-file` / `--design-file` rather than shell substitution to avoid mangling multi-line or special-character content.
 
 ---
 
