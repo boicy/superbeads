@@ -31,21 +31,21 @@ Use when `$ARGUMENTS` begins with `epic` or when a superpowers spec needs to be 
 Write each long field to a temp file, then create the epic:
 
 ```bash
-# Write long content to temp files
-printf '%s' "<purpose/problem statement>" > /tmp/bd-desc.txt
-printf '%s' "<architecture / key decisions>" > /tmp/bd-design.txt
+# Write long content to temp files (mktemp avoids collisions; trap cleans up on exit)
+TMPD=$(mktemp -d)
+trap 'rm -rf "$TMPD"' EXIT
+
+printf '%s' "<purpose/problem statement>" > "$TMPD/bd-desc.txt"
+printf '%s' "<architecture / key decisions>" > "$TMPD/bd-design.txt"
 
 bd create \
   --type=epic \
   --title="<spec title>" \
-  --body-file /tmp/bd-desc.txt \
-  --design-file /tmp/bd-design.txt \
+  --body-file "$TMPD/bd-desc.txt" \
+  --design-file "$TMPD/bd-design.txt" \
   --acceptance="<success criteria>" \
   --notes="<open questions / notes>" \
   --labels=superbeads,spec
-
-# Clean up temp files
-rm /tmp/bd-desc.txt /tmp/bd-design.txt
 ```
 
 After creation, direct the user to `bd show <epic-id>` to review the persisted record.
@@ -63,8 +63,11 @@ Requires an existing epic ID (`--epic-id <id>` in `$ARGUMENTS`, or obtained from
 Build a graph JSON file where parent-child edges use `to_id` to reference the existing epic, then create in one shot:
 
 ```bash
-# Build the plan graph (write this JSON to a temp file)
-cat > /tmp/plan.json << 'EOF'
+# Build the plan graph (write this JSON to a temp file; trap cleans up on exit)
+PLAN_JSON=$(mktemp /tmp/plan.XXXXXX.json)
+trap 'rm -f "$PLAN_JSON"' EXIT
+
+cat > "$PLAN_JSON" << 'EOF'
 {
   "nodes": [
     {
@@ -97,12 +100,10 @@ cat > /tmp/plan.json << 'EOF'
 EOF
 
 # Dry-run first to verify shape
-bd create --graph /tmp/plan.json --dry-run
+bd create --graph "$PLAN_JSON" --dry-run
 
 # If output says "Created N issues" (no errors), run for real
-bd create --graph /tmp/plan.json
-
-rm /tmp/plan.json
+bd create --graph "$PLAN_JSON"
 ```
 
 ### Fallback path — per-task with individual dep wiring
@@ -110,30 +111,32 @@ rm /tmp/plan.json
 Use this if the graph path produces unexpected results or if tasks have complex long-form design content that is easier to pipe:
 
 ```bash
+# Temp dir for per-task design files; trap cleans up on exit (including failure)
+TMPD=$(mktemp -d)
+trap 'rm -rf "$TMPD"' EXIT
+
 # Create each task; --parent links it to the epic
-printf '%s' "<design content for task 1>" > /tmp/task1-design.txt
+printf '%s' "<design content for task 1>" > "$TMPD/task1-design.txt"
 TASK1=$(bd create \
   --type=task \
   --title="<Task 1 title>" \
   --description="<what and why>" \
-  --design-file /tmp/task1-design.txt \
+  --design-file "$TMPD/task1-design.txt" \
   --acceptance="<done criteria>" \
-  --parent <existing-epic-id> \
+  --parent "<existing-epic-id>" \
   --labels=superbeads \
-  --silent)
-rm /tmp/task1-design.txt
+  --silent) || { echo "bd create failed for task 1" >&2; exit 1; }
 
-printf '%s' "<design content for task 2>" > /tmp/task2-design.txt
+printf '%s' "<design content for task 2>" > "$TMPD/task2-design.txt"
 TASK2=$(bd create \
   --type=task \
   --title="<Task 2 title>" \
   --description="<what and why>" \
-  --design-file /tmp/task2-design.txt \
+  --design-file "$TMPD/task2-design.txt" \
   --acceptance="<done criteria>" \
-  --parent <existing-epic-id> \
+  --parent "<existing-epic-id>" \
   --labels=superbeads \
-  --silent)
-rm /tmp/task2-design.txt
+  --silent) || { echo "bd create failed for task 2" >&2; exit 1; }
 
 # Wire blocking deps: TASK2 depends on TASK1 (TASK1 blocks TASK2)
 bd dep add "$TASK2" "$TASK1"
@@ -149,15 +152,15 @@ After creation, direct the user to `bd show <epic-id>` and `bd children <epic-id
 
 If a wrapped superpowers skill writes a scratch file to `docs/superpowers/` despite the override contract, ingest each file's content into the right bead field and delete it. Never commit anything under `docs/superpowers/`.
 
+**Procedure:** The agent already knows the active workflow context — it just materialized the epic or is executing a known task, so it knows exactly which issue ID and which field (description → `--body-file`, design → `--design-file`) each scratch file's content belongs to. There is no filename convention to parse; the agent uses that workflow knowledge to resolve the mapping for each file found.
+
 ```bash
 # Find any scratch files left by superpowers skills
 find docs/superpowers -type f | while IFS= read -r f; do
-  # Determine which bead and field this file belongs to from its name/path,
-  # then update the appropriate field using file flags to preserve content exactly.
-  # Example — description file:
-  bd update <issue-id> --body-file "$f"
-  # Example — design file:
-  # bd update <issue-id> --design-file "$f"
+  # Agent resolves TARGET ISSUE ID and FIELD from ACTIVE WORKFLOW CONTEXT
+  # (the issue it just materialized / is currently executing), then runs:
+  bd update "<resolved-issue-id>" --body-file "$f"    # for description content
+  # bd update "<resolved-issue-id>" --design-file "$f" # for design content
   rm "$f"
 done
 
@@ -165,7 +168,7 @@ done
 find docs/superpowers -type d -empty -delete
 ```
 
-Map scratch file content to bead fields using the table in `skills/using-superbeads/SKILL.md`. Use `--body-file` / `--design-file` rather than shell substitution to avoid mangling multi-line or special-character content.
+Use `--body-file` / `--design-file` rather than shell substitution to avoid mangling multi-line or special-character content. Map scratch file content to bead fields using the table in `skills/using-superbeads/SKILL.md`.
 
 ---
 
@@ -177,6 +180,6 @@ Map scratch file content to bead fields using the table in `skills/using-superbe
 | Create task graph | `bd create --graph <file>` |
 | Create single task | `bd create --type=task --parent <id> ...` |
 | Wire blocking dep | `bd dep add <issue> <depends-on>` |
-| Update field from scratch file | `bd update <id> --<field> "..."` |
+| Update field from scratch file | `bd update <id> --body-file <file>` / `--design-file <file>` |
 
 No `bd` write command appears in any skill file — all writes go through this command.

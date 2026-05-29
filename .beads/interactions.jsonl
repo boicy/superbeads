@@ -1,0 +1,4 @@
+{"id":"int-979c59b3","kind":"field_change","created_at":"2026-05-29T14:13:47.904231Z","actor":"boicy","issue_id":"superbeads-9i2.1","extra":{"field":"status","new_value":"closed","old_value":"in_progress","reason":"using-superbeads SKILL.md created, reviewed (spec+quality), committed 24bd697"}}
+{"id":"int-efdce664","kind":"field_change","created_at":"2026-05-29T14:18:18.697021Z","actor":"boicy","issue_id":"superbeads-1az.2","extra":{"field":"status","new_value":"closed","old_value":"open","reason":"Closed"}}
+{"id":"int-35e34d38","kind":"field_change","created_at":"2026-05-29T14:18:21.442136Z","actor":"boicy","issue_id":"superbeads-1az.1","extra":{"field":"status","new_value":"closed","old_value":"open","reason":"Closed"}}
+{"id":"int-bc5cacb2","kind":"field_change","created_at":"2026-05-29T14:18:22.028249Z","actor":"boicy","issue_id":"superbeads-1az","extra":{"field":"status","new_value":"closed","old_value":"open","reason":"Closed"}}
