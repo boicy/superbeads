@@ -27,9 +27,11 @@ Invoke `superpowers:writing-plans` via the Skill tool. Execute its full checklis
 
 ## Step 2 — Intercept: persist plan → child tasks (replaces "Save plan file")
 
-**Do NOT** write to `docs/superpowers/`. Instead, immediately after self-review (at the point superpowers would save the plan file), build a graph JSON — one node per plan Task (`type=task`), steps from each task's design go into that node's `design` field, blocking dependencies become `blocks` edges — then attach all tasks as children of the **existing epic** via `to_id: <existing-epic-id>`. Run `/superbeads-materialize` MODE B.
+**Do NOT** write to `docs/superpowers/`. Instead, immediately after self-review (at the point superpowers would save the plan file), produce the task breakdown — one task per plan Task (`type=task`), with each task's bite-sized steps destined for its `design` field, and blocking dependencies — then materialize via `/superbeads-materialize` MODE B.
 
-Key correctness point: the epic already exists (created by `superbeads:brainstorming`). Use `to_id: <epic-id>` in every parent-child edge — do NOT create a new epic. The graph schema and the `bd create --graph` call are documented in `commands/superbeads-materialize.md`; do not restate them here.
+Key correctness point: the epic already exists (created by `superbeads:brainstorming`). Use `to_id: <epic-id>` to attach tasks as children of the **existing epic** — do NOT create a new epic.
+
+The PRIMARY path in MODE B creates tasks one at a time using `--design-file`, which reliably stores the `design` field. The graph path (`bd create --graph`) is a secondary bulk-wiring optimization and does NOT carry design content — if it is used, design must be set afterward via `bd update <id> --design-file <file>`. Mechanism details and caveats are in `commands/superbeads-materialize.md`; do not restate them here.
 
 ## Step 3 — Intercept: review gate → bd show (replaces "User reviews plan file")
 

@@ -20,7 +20,8 @@ Key rules:
 - `nodes` use `key` (local reference within this graph).
 - `edges` use `from_key`/`to_key` to reference nodes within the graph, or `from_key`/`to_id` to reference **existing** issues by their beads ID.
 - Edge types: `parent-child`, `blocks`.
-- Verified via `bd create --graph <file> --dry-run` → "Created N issues".
+- **WARNING:** `bd create --graph` does NOT persist node `design` content — design fields on nodes are silently dropped. Design must always be stored via `--design-file` on create or update.
+- **WARNING:** `--dry-run` does NOT work on the graph path — it still creates the issues. Do not rely on it for preview.
 
 ---
 
@@ -58,57 +59,9 @@ Use when `$ARGUMENTS` begins with `tasks` or when a superpowers plan needs to be
 
 Requires an existing epic ID (`--epic-id <id>` in `$ARGUMENTS`, or obtained from context).
 
-### Preferred path — single `bd create --graph` call
+### PRIMARY path — per-task creation with design stored via `--design-file`
 
-Build a graph JSON file where parent-child edges use `to_id` to reference the existing epic, then create in one shot:
-
-```bash
-# Build the plan graph (write this JSON to a temp file; trap cleans up on exit)
-PLAN_JSON=$(mktemp /tmp/plan.XXXXXX.json)
-trap 'rm -f "$PLAN_JSON"' EXIT
-
-cat > "$PLAN_JSON" << 'EOF'
-{
-  "nodes": [
-    {
-      "key": "t1",
-      "title": "<Task 1 title>",
-      "type": "task",
-      "description": "<what and why>",
-      "design": "<bite-sized steps / code / commands>",
-      "acceptance": "<done criteria>",
-      "notes": "<open items>",
-      "priority": 2
-    },
-    {
-      "key": "t2",
-      "title": "<Task 2 title>",
-      "type": "task",
-      "description": "<what and why>",
-      "design": "<bite-sized steps / code / commands>",
-      "acceptance": "<done criteria>",
-      "notes": "",
-      "priority": 2
-    }
-  ],
-  "edges": [
-    {"from_key": "t1", "to_id": "<existing-epic-id>", "type": "parent-child"},
-    {"from_key": "t2", "to_id": "<existing-epic-id>", "type": "parent-child"},
-    {"from_key": "t2", "to_key": "t1", "type": "blocks"}
-  ]
-}
-EOF
-
-# Dry-run first to verify shape
-bd create --graph "$PLAN_JSON" --dry-run
-
-# If output says "Created N issues" (no errors), run for real
-bd create --graph "$PLAN_JSON"
-```
-
-### Fallback path — per-task with individual dep wiring
-
-Use this if the graph path produces unexpected results or if tasks have complex long-form design content that is easier to pipe:
+This is the **required** mechanism when task design content must be stored (which is the normal case). Create each task individually with `--design-file` so the `design` field is reliably persisted, then wire blocking dependencies with `bd dep add`.
 
 ```bash
 # Temp dir for per-task design files; trap cleans up on exit (including failure)
@@ -146,6 +99,78 @@ bd dep add "$TASK2" "$TASK1"
 
 After creation, direct the user to `bd show <epic-id>` and `bd children <epic-id>` to review all persisted tasks.
 
+### SECONDARY path — graph bulk creation (structure only, no design)
+
+Use `bd create --graph` only as an optimization when bulk-wiring many task nodes and parent-child/blocks edges in one shot and you intend to set design separately afterward. **Design fields on graph nodes are silently dropped.**
+
+**CAVEATS — read before using:**
+
+> **(a) `--dry-run` does NOT work on the graph path.** Passing `--dry-run` still creates and persists the issues. There is NO safe server-side preview for graph creation. Do not use `--dry-run` as a preview step.
+>
+> **(b) `bd create --graph` does NOT persist node `design` content.** After a graph create you MUST set each task's design separately:
+> ```bash
+> bd update <task-id> --design-file <file>
+> ```
+> Design must always be stored via `--design-file` on create or update — never rely on graph node `design` fields.
+
+**Validate JSON before creating (no side effects):**
+
+```bash
+# Validates JSON syntax without creating any issues
+python3 -m json.tool "$PLAN_JSON" >/dev/null && echo VALID_JSON
+```
+
+There is no safe server-side preview; this is the only side-effect-free validation available.
+
+**Then create (this PERSISTS immediately — no undo):**
+
+```bash
+PLAN_JSON=$(mktemp /tmp/plan.XXXXXX.json)
+trap 'rm -f "$PLAN_JSON"' EXIT
+
+cat > "$PLAN_JSON" << 'EOF'
+{
+  "nodes": [
+    {
+      "key": "t1",
+      "title": "<Task 1 title>",
+      "type": "task",
+      "description": "<what and why>",
+      "acceptance": "<done criteria>",
+      "notes": "<open items>",
+      "priority": 2
+    },
+    {
+      "key": "t2",
+      "title": "<Task 2 title>",
+      "type": "task",
+      "description": "<what and why>",
+      "acceptance": "<done criteria>",
+      "notes": "",
+      "priority": 2
+    }
+  ],
+  "edges": [
+    {"from_key": "t1", "to_id": "<existing-epic-id>", "type": "parent-child"},
+    {"from_key": "t2", "to_id": "<existing-epic-id>", "type": "parent-child"},
+    {"from_key": "t2", "to_key": "t1", "type": "blocks"}
+  ]
+}
+EOF
+
+# Validate first (no side effects)
+python3 -m json.tool "$PLAN_JSON" >/dev/null && echo VALID_JSON
+
+# Create — PERSISTS IMMEDIATELY
+bd create --graph "$PLAN_JSON"
+```
+
+After graph creation, set design on each task:
+
+```bash
+bd update "<task-id>" --design-file "<design-file>"
+```
+
 ---
 
 ## Scratch safety-net
@@ -177,7 +202,7 @@ Use `--body-file` / `--design-file` rather than shell substitution to avoid mang
 | Operation | Command |
 |---|---|
 | Create epic from spec | `bd create --type=epic ...` |
-| Create task graph | `bd create --graph <file>` |
+| Create task graph (structure only; no design) | `bd create --graph <file>` |
 | Create single task | `bd create --type=task --parent <id> ...` |
 | Wire blocking dep | `bd dep add <issue> <depends-on>` |
 | Update field from scratch file | `bd update <id> --body-file <file>` / `--design-file <file>` |
