@@ -1,6 +1,6 @@
 ---
 name: brainstorming
-description: Use when starting any creative work — creating features, building components, adding functionality, or modifying behavior — in a superbeads project. Runs the superpowers brainstorming dialogue and persists the approved spec to a beads epic instead of a markdown file.
+description: Use when starting any creative work — creating features, building components, adding functionality, or modifying behavior — in a superbeads project where beads is the source of truth instead of markdown docs.
 ---
 
 # superbeads:brainstorming
