@@ -7,7 +7,7 @@ description: Use when starting work in a superbeads project — establishes that
 
 ## Overview
 
-Superbeads wires the superpowers brainstorm→plan→execute workflow into beads, making beads the single source of truth. This skill defines the override contract and field mapping ONCE. The three wrapper skills (`superbeads:brainstorming`, `superbeads:writing-plans`, `superbeads:executing-plans`) and the `/superbeads-materialize` command all reference this definition — do not duplicate it.
+Superbeads wires the superpowers brainstorm→plan→execute workflow into beads, making beads the single source of truth. This skill is the canonical definition of the override contract and field mapping, referenced by the three wrapper skills (`superbeads:brainstorming`, `superbeads:writing-plans`, `superbeads:executing-plans`) and the `/superbeads-materialize` command.
 
 ## Prefer superbeads:* skills
 
@@ -33,24 +33,33 @@ This override is legal under superpowers' own instruction-priority model (user/p
 
 ## Source-of-truth rule
 
-Beads is the sole durable home for spec and plan content. **Never commit anything under `docs/superpowers/**`.**
+Beads is the sole durable home for spec and plan content. **Never commit anything under `docs/superpowers/`.**
 
 ## Field mapping
 
-When materializing superpowers content into beads, map fields as follows:
+When materializing superpowers content into beads, map fields as follows.
 
-| Superpowers content | Beads field |
+### Spec → Epic fields
+
+| Spec content | Beads field |
 |---|---|
-| Spec purpose / problem statement | epic `--description` |
-| Spec architecture / key decisions | epic `--design` |
-| Spec success criteria | epic `--acceptance` |
-| Spec open questions / notes | epic `--notes` |
-| Plan "Task N" | child task (`bd create --type=task --parent <epic-id>`) |
-| Plan task bite-sized steps | task `--design` (full code/tests/commands) |
-| Plan task dependencies | `bd dep add` edges / graph edges |
+| Purpose / problem statement | `--description` |
+| Architecture / key decisions | `--design` |
+| Success criteria | `--acceptance` |
+| Open questions / notes | `--notes` |
 
-All materialization is done exclusively by `/superbeads-materialize`. The wrapper skills orchestrate; the command writes.
+### Plan → child tasks (under the epic)
+
+Each item below creates a **task object**; it does not set a field on the epic.
+
+| Plan content | Beads action |
+|---|---|
+| Each plan "Task N" | `bd create --type=task --parent <epic-id>` |
+| Task bite-sized steps | task `--design` (full code/tests/commands) |
+| Task dependencies | `bd dep add` edges / graph edges |
+
+All materialization is done exclusively by `/superbeads-materialize`.
 
 ## Scratch safety-net
 
-If a wrapped superpowers skill writes a file under `docs/superpowers/**` anyway, `/superbeads-materialize` ingests the content into beads and then deletes the file, restoring the source-of-truth invariant.
+If a wrapped superpowers skill writes a scratch file despite the override, `/superbeads-materialize` ingests its content into beads and deletes it.
