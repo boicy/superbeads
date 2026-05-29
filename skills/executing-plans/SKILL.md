@@ -31,6 +31,8 @@ bd show <task-id>
 
 The `design` field contains the bite-sized steps (code, tests, commands) for this task. Read it in full before touching code.
 
+**GATE:** If the task's `design` field is missing, empty, or contradictory, STOP — do not claim it; surface it to the user (the plan task is underspecified).
+
 ### Step 4 — Claim and implement
 
 ```bash
@@ -52,13 +54,11 @@ git commit -m "feat(<task-id>): <short description>"
 bd close <task-id> --suggest-next
 ```
 
-`--suggest-next` surfaces newly-unblocked tasks. Go to Step 2.
+`--suggest-next` surfaces newly-unblocked tasks after closing. Then re-run `bd ready --parent <epic-id>` — that is the source of truth for what is actually unblocked and ready; do not rely on parsing `--suggest-next` output to drive the loop. Go to Step 2.
 
 ### Step 6 — Epic drained
 
 When `bd ready --parent <epic-id>` returns no tasks, all work under this epic is complete.
-
-Announce: **Using superpowers:finishing-a-development-branch.**
 
 **REQUIRED SUB-SKILL:** Invoke `superpowers:finishing-a-development-branch` to verify, present merge/PR options, and execute the chosen path.
 
