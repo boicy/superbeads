@@ -2,3 +2,4 @@
 {"id":"int-efdce664","kind":"field_change","created_at":"2026-05-29T14:18:18.697021Z","actor":"boicy","issue_id":"superbeads-1az.2","extra":{"field":"status","new_value":"closed","old_value":"open","reason":"Closed"}}
 {"id":"int-35e34d38","kind":"field_change","created_at":"2026-05-29T14:18:21.442136Z","actor":"boicy","issue_id":"superbeads-1az.1","extra":{"field":"status","new_value":"closed","old_value":"open","reason":"Closed"}}
 {"id":"int-bc5cacb2","kind":"field_change","created_at":"2026-05-29T14:18:22.028249Z","actor":"boicy","issue_id":"superbeads-1az","extra":{"field":"status","new_value":"closed","old_value":"open","reason":"Closed"}}
+{"id":"int-48872c53","kind":"field_change","created_at":"2026-05-29T14:32:43.699693Z","actor":"boicy","issue_id":"superbeads-9i2.2","extra":{"field":"status","new_value":"closed","old_value":"in_progress","reason":"superbeads-materialize command created, schema verified, hardened, reviewed; commits 39f8d55/5139249/+fixes"}}
